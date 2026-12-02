@@ -7,14 +7,11 @@ on:
 jobs:
   build:
     name: ghc ${{ matrix.ghc }} ${{ matrix.repo }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         cabal: ["3.16.1.0"]
         ghc:
-          - "9.2.8"
-          - "9.4.7"
-          - "9.6.3"
           - "9.8.1"
           - "9.10.3"
           - "9.12.2"
@@ -26,9 +23,7 @@ jobs:
             repo: "hackage"
 
     steps:
-      - uses: actions/checkout@v3
-        with:
-          submodules: true
+      - uses: actions/checkout@v4
 
       - name: Setup z3
         uses: pavpanchekha/setup-z3@1.2.2
@@ -46,6 +41,9 @@ jobs:
           if [ ${{ matrix.repo }} == "github" ]
           then
             cp cabal.project.github cabal.project
+            # Avoid mysterious submodule failure
+            git config --list --show-origin
+            git config --global submodule.recurse false
           fi
           cabal configure --enable-tests --enable-benchmarks --disable-documentation
           # generate dist-newstyle/cache/plan.json
